@@ -27,9 +27,16 @@ namespace SVGImporter.Utils
         
         public static bool SetClass<T>(ref T currentValue, T newValue) where T: class
         {
-            if ((currentValue == null && newValue == null) || (currentValue != null && currentValue.Equals(newValue)))
+            if (ReferenceEquals(currentValue, newValue))
                 return false;
-            
+
+            // A destroyed UnityEngine.Object equals null (Object.Equals), so a null set over one would be no change: the
+            // graphic kept the destroyed asset and its material and drew a plain white quad (sc-363401). Objects are told
+            // apart by reference.
+            if (!(currentValue is Object) && !(newValue is Object)
+                && ((currentValue == null && newValue == null) || (currentValue != null && currentValue.Equals(newValue))))
+                return false;
+
             currentValue = newValue;
             return true;
         }
