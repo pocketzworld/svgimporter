@@ -405,8 +405,17 @@ namespace SVGImporter
         uGUI = 2
     }
 
-    public class SVGAsset : ScriptableObject
+    // Spindle: an icon's fields (its mesh, its document, its gradients) are read from the game's
+    // data when it is first used, not with whatever refers to it (IFilledWhenUsed): the start's
+    // installers refer to 690 of them through their icon lists, a third of the first scene's
+    // load on a Redmi 9C (sc-360499). Every member that reads the fields begins with
+    // UnityHost.FillIfWaiting; the editor-only members below are not built for the game.
+    public class SVGAsset : ScriptableObject, IFilledWhenUsed
     {
+        void IFilledWhenUsed.AfterFill()
+        {
+        }
+
         [FormerlySerializedAs("lastTimeModified")]
         [SerializeField]
         protected long _lastTimeModified = default;
@@ -425,6 +434,7 @@ namespace SVGImporter
         public Mesh sharedMesh
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return runtimeMesh;
             }
         }
@@ -432,6 +442,7 @@ namespace SVGImporter
         public bool isOpaque
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(_format == SVGAssetFormat.Transparent || _format == SVGAssetFormat.uGUI) return false;
                 if(_sharedShaders == null || _sharedShaders.Length == 0) return true;
                 for(int i = 0; i < _sharedShaders.Length; i++)
@@ -450,6 +461,7 @@ namespace SVGImporter
         public Mesh mesh
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 Mesh sharedMeshReference = sharedMesh;
                 if(sharedMeshReference == null)
                     return null;
@@ -464,6 +476,7 @@ namespace SVGImporter
 
         public void AddReference(ISVGReference reference)
         {
+            UnityHost.FillIfWaiting(this);
             if(hasGradients)
             {
                 //MonoBehaviour mb = reference as MonoBehaviour;                
@@ -487,6 +500,7 @@ namespace SVGImporter
 
         public void RemoveReference(ISVGReference reference)
         {
+            UnityHost.FillIfWaiting(this);
             if(hasGradients)
             {
                 //MonoBehaviour mb = reference as MonoBehaviour;                
@@ -527,6 +541,7 @@ namespace SVGImporter
         protected Mesh runtimeMesh
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(!hasGradients)
                 {
                     return _sharedMesh;
@@ -585,6 +600,7 @@ namespace SVGImporter
         protected Mesh runtimeLegacyUIMesh
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(_runtimeLegacyUIMesh == null)
                     _runtimeLegacyUIMesh = CreateLegacyUIMesh(sharedMesh);
                 return _runtimeLegacyUIMesh;
@@ -597,6 +613,7 @@ namespace SVGImporter
         public Mesh sharedLegacyUIMesh
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return runtimeLegacyUIMesh;
             }
         }
@@ -607,6 +624,7 @@ namespace SVGImporter
         public Material sharedUIMaterial
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(_antialiasing)
                 {
                     return SVGAtlas.Instance.uiAntialiased;
@@ -622,6 +640,7 @@ namespace SVGImporter
         public Material uiMaterial
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(_antialiasing)
                 {
                     return CloneMaterial(SVGAtlas.Instance.uiAntialiased);
@@ -637,6 +656,7 @@ namespace SVGImporter
         public Material[] sharedMaterials
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return runtimeMaterials;
             }
         }
@@ -647,6 +667,7 @@ namespace SVGImporter
         public Material[] materials
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(sharedMaterials == null)
                     return null;
                 
@@ -664,6 +685,7 @@ namespace SVGImporter
         public Material[] runtimeMaterials
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 bool regenerateRuntimeMaterials = false;
                 if(_runtimeMaterials != null && _runtimeMaterials.Length != 0)
                 {
@@ -726,6 +748,7 @@ namespace SVGImporter
         public bool antialiasing
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _antialiasing;
             }
         }
@@ -739,6 +762,7 @@ namespace SVGImporter
         public bool generateCollider
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _generateCollider;
             }
         }
@@ -752,6 +776,7 @@ namespace SVGImporter
         public bool keepSVGFile
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _keepSVGFile;
             }
         }
@@ -765,6 +790,7 @@ namespace SVGImporter
         public bool ignoreSVGCanvas
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _ignoreSVGCanvas;
             }
         }
@@ -778,6 +804,7 @@ namespace SVGImporter
         public SVGPath[] colliderShape
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _colliderShape;
             }
         }
@@ -791,6 +818,7 @@ namespace SVGImporter
         public SVGAssetFormat format
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _format;
             }
         }
@@ -804,6 +832,7 @@ namespace SVGImporter
         public SVGUseGradients useGradients
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _useGradients;
             }
         }
@@ -817,6 +846,7 @@ namespace SVGImporter
         public SVGMeshCompression meshCompression
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _meshCompression;
             }
         }
@@ -830,6 +860,7 @@ namespace SVGImporter
         public bool optimizeMesh
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _optimizeMesh;
             }
         }
@@ -843,6 +874,7 @@ namespace SVGImporter
         public bool generateNormals
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _generateNormals;
             }
         }
@@ -856,6 +888,7 @@ namespace SVGImporter
         public bool generateTangents
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _generateTangents;
             }
         }
@@ -868,6 +901,7 @@ namespace SVGImporter
         /// </summary>
         public float scale {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _scale;
             }
         }
@@ -881,6 +915,7 @@ namespace SVGImporter
         public float vpm
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _vpm;
             }
         }
@@ -894,6 +929,7 @@ namespace SVGImporter
         public float depthOffset
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _depthOffset;
             }
         }
@@ -907,6 +943,7 @@ namespace SVGImporter
         public bool compressDepth
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _compressDepth;
             }
         }
@@ -920,6 +957,7 @@ namespace SVGImporter
         public Vector2 pivotPoint
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _pivotPoint;
             }
         }
@@ -933,6 +971,7 @@ namespace SVGImporter
         public bool customPivotPoint
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _customPivotPoint;
             }
         }
@@ -947,6 +986,7 @@ namespace SVGImporter
 		public Vector4 border
 		{
 			get {
+				UnityHost.FillIfWaiting(this);
 				return _border;
 			}
 		}
@@ -960,6 +1000,7 @@ namespace SVGImporter
         public bool sliceMesh
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _sliceMesh;
             }
         }
@@ -971,6 +1012,7 @@ namespace SVGImporter
         public string svgFile
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(!string.IsNullOrEmpty(_svgFile))
                 {
                     return _svgFile;
@@ -993,6 +1035,7 @@ namespace SVGImporter
         /// </summary>
         public CCGradient[] sharedGradients {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _sharedGradients;
             }
         }
@@ -1005,6 +1048,7 @@ namespace SVGImporter
         /// </summary>
         public string[] sharedShaders {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _sharedShaders;
             }
         }
@@ -1015,6 +1059,7 @@ namespace SVGImporter
         public Bounds bounds
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(_sharedMesh == null)
                     return new Bounds();
 
@@ -1031,6 +1076,7 @@ namespace SVGImporter
         public Rect canvasRectangle
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _canvasRectangle;
             }
         }
@@ -1044,6 +1090,7 @@ namespace SVGImporter
         public bool useLayers
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _useLayers;
             }
         }
@@ -1057,6 +1104,7 @@ namespace SVGImporter
         public SVGLayer[] layers
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 return _layers;
             }
         }
@@ -1064,6 +1112,7 @@ namespace SVGImporter
         public SVGLayer[] layersClone
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(_layers == null) return null;
                 int _layersLength = _layers.Length;
                 SVGLayer[] output = new SVGLayer[_layersLength];
@@ -1081,6 +1130,7 @@ namespace SVGImporter
         public bool hasGradients
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(_sharedGradients == null || _sharedGradients.Length == 0) return false;
                 if(_sharedGradients.Length == 1)
                 {
@@ -1106,6 +1156,7 @@ namespace SVGImporter
         public int uiVertexCount
         {
             get {
+                UnityHost.FillIfWaiting(this);
                 if(_sharedMesh == null || _sharedMesh.triangles == null)
                     return 0;
 
