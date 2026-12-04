@@ -1,3 +1,7 @@
+Version 1.1.6-h4k.8
+Release Date: 4 December 2026
+- Fixed, setting an image's vector graphics (or another UnityEngine.Object property set through SVGPropertyUtility.SetClass) to null over an asset that had been destroyed did nothing: a destroyed Object equals null, so the image kept the destroyed asset and its SVG UI material and drew a plain white quad. Objects are now told apart by reference, so the null is set, the material cleared, and nothing is drawn
+
 Version 1.1.6-h4k.7
 Release Date: 3 December 2026
 - Changed, on Spindle an SVG asset's fields (its mesh, its document, its gradients) are read when it is first used, not with whatever refers to it: SVGAsset takes Spindle's IFilledWhenUsed, and every getter and AddReference/RemoveReference begins with UnityHost.FillIfWaiting. Hotel Hideaway's start refers to 690 of them through its installers' icon lists (about 70 ms of the first scene's load on the Mac, a third of it on a Redmi 9C). Spindle's API: the package no longer compiles in Unity
