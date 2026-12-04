@@ -360,6 +360,14 @@ namespace SVGImporter
         
         protected override void OnPopulateMesh(VertexHelper vh)
         {
+            // An asset destroyed under the image (its bundle unloaded while the image still shows it) is drawn as
+            // nothing: Graphic's plain quad below, with the material the asset gave, is a white square (sc-363401).
+            if(!ReferenceEquals(_vectorGraphics, null) && _vectorGraphics == null)
+            {
+                vh?.Clear();
+                return;
+            }
+
             if(sharedMesh == null)
             {
                 base.OnPopulateMesh(vh); 

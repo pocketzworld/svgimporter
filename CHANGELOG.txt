@@ -1,3 +1,7 @@
+Version 1.1.6-h4k.9
+Release Date: 4 December 2026
+- Fixed, an image whose vector graphics asset was destroyed while it showed it (its bundle unloaded with its objects) drew Graphic's plain quad with the asset's SVG UI material, a white square, at its next redraw. It now draws nothing; an image with no asset, or with an asset that has no mesh, draws as before
+
 Version 1.1.6-h4k.8
 Release Date: 4 December 2026
 - Fixed, setting an image's vector graphics (or another UnityEngine.Object property set through SVGPropertyUtility.SetClass) to null over an asset that had been destroyed did nothing: a destroyed Object equals null, so the image kept the destroyed asset and its SVG UI material and drew a plain white quad. Objects are now told apart by reference, so the null is set, the material cleared, and nothing is drawn
