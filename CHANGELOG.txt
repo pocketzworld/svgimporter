@@ -1,3 +1,7 @@
+Version 1.1.6-h4k.10
+Release Date: 8 December 2026
+- Changed, an image's and a renderer's list of modifiers is made when a modifier is first added (or the list is asked for), not with every image: nearly none has one, and each empty list was an object the garbage collector marks at every full collection (5,281 at Hotel Hideaway's elevator; on 32-bit Android such a collection stops the game, sc-365637). Adding, removing and reading modifiers is unchanged
+
 Version 1.1.6-h4k.9
 Release Date: 4 December 2026
 - Fixed, an image whose vector graphics asset was destroyed while it showed it (its bundle unloaded with its objects) drew Graphic's plain quad with the asset's SVG UI material, a white square, at its next redraw. It now draws nothing; an image with no asset, or with an asset that has no mesh, draws as before

@@ -1002,13 +1002,14 @@ namespace SVGImporter
 
         public void AddModifier(ISVGModify modifier)
         {
+            _modifiers ??= new List<ISVGModify>();
             if(_modifiers.Contains(modifier)) return;
             _modifiers.Add(modifier);
         }
 
         public void RemoveModifier(ISVGModify modifier)
         {
-            if(!_modifiers.Contains(modifier)) return;
+            if(_modifiers == null || !_modifiers.Contains(modifier)) return;
             _modifiers.Remove(modifier);
         }
 
@@ -1022,11 +1023,14 @@ namespace SVGImporter
             }
         }
 
-        protected List<ISVGModify> _modifiers = new List<ISVGModify>();
+        // Made when a modifier is first added (or the list asked for): nearly no image or renderer has
+        // one, and an empty list each was an object every full collection marks (5,281 at Hotel
+        // Hideaway's elevator, sc-365637).
+        protected List<ISVGModify> _modifiers;
         public List<ISVGModify> modifiers
         {
             get {
-                return _modifiers;
+                return _modifiers ??= new List<ISVGModify>();
             }
         }
 
